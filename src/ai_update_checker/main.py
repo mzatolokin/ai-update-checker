@@ -2,6 +2,7 @@
 import os
 from dotenv import load_dotenv
 from perplexity import Perplexity
+from prompt_loader import PromptLoader
 
 # Load environment variables from .env file
 load_dotenv()
@@ -18,12 +19,19 @@ def main():
         return
     
     try:
+        # Initialize prompt loader
+        prompt_loader = PromptLoader()
+        
+        # Load search prompt
+        search_prompt = prompt_loader.load_prompt("ai_news_search")
+        print(f"Using prompt: {search_prompt[:50]}...")
+        
         # Initialize Perplexity client
         client = Perplexity(api_key=api_key)
         
-        # Perform search
+        # Perform search using the loaded prompt
         search = client.search.create(
-            query="latest AI developments 2024",
+            query=search_prompt,
             max_results=2,
             max_tokens_per_page=1024
         )
