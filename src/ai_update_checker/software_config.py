@@ -90,6 +90,7 @@ def get_default_software_config() -> SoftwareConfig:
     
     # Add some example software
     config.add_software("Gitlab", "18.4.1", "system")
- #   config.add_software("Node.js", "20.10.0", "system")
+    config.add_software("Vaultwarden", "1.34.3", "system")
+    config.add_software("Headscale VPN", "0.23.0", "system")
     
     return config

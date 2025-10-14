@@ -1,10 +1,11 @@
 
 import os
+import argparse
 import json
 from dotenv import load_dotenv
 from perplexity import Perplexity
 from .prompt_loader import PromptLoader
-from .software_config import get_default_software_config
+from .software_config import get_default_software_config, SoftwareConfig
 from datetime import datetime
 
 # Load environment variables from .env file
@@ -12,6 +13,11 @@ load_dotenv()
 
 
 def main():
+    parser = argparse.ArgumentParser(description="AI Update Checker")
+    parser.add_argument(
+        "-c", "--config", dest="config_path", help="Path to software config JSON file"
+    )
+    args = parser.parse_args()
     print("AI Update Checker - Checking for software updates...")
     
     # Get API key from environment variable
@@ -24,7 +30,11 @@ def main():
     try:
         # Initialize components
         prompt_loader = PromptLoader()
-        software_config = get_default_software_config()
+        if args.config_path:
+            software_config = SoftwareConfig()
+            software_config.load_from_file(args.config_path)
+        else:
+            software_config = get_default_software_config()
         
         print(f"Checking updates for {len(software_config.software_list)} software packages:")
         for item in software_config.software_list:
