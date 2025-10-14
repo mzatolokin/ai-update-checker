@@ -1,15 +1,18 @@
 
 import os
+import json
 from dotenv import load_dotenv
 from perplexity import Perplexity
-from prompt_loader import PromptLoader
+from .prompt_loader import PromptLoader
+from .software_config import get_default_software_config
+from datetime import datetime
 
 # Load environment variables from .env file
 load_dotenv()
 
 
 def main():
-    print("Hello from ai-update-checker!")
+    print("AI Update Checker - Checking for software updates...")
     
     # Get API key from environment variable
     api_key = os.getenv("PERPLEXITY_API_KEY")
@@ -19,27 +22,80 @@ def main():
         return
     
     try:
-        # Initialize prompt loader
+        # Initialize components
         prompt_loader = PromptLoader()
+        software_config = get_default_software_config()
         
-        # Load search prompt
-        search_prompt = prompt_loader.load_prompt("ai_news_search")
-        print(f"Using prompt: {search_prompt[:50]}...")
+        print(f"Checking updates for {len(software_config.software_list)} software packages:")
+        for item in software_config.software_list:
+            print(f"  - {item.name} (current: {item.current_version})")
         
         # Initialize Perplexity client
         client = Perplexity(api_key=api_key)
         
-        # Perform search using the loaded prompt
-        search = client.search.create(
-            query=search_prompt,
-            max_results=2,
-            max_tokens_per_page=1024
-        )
-        
-        print(f"Found {len(search.results)} results:")
-        for result in search.results:
-            print(f"{result.title}: {result.url}")
-            print("-" * 100)
+        # Process each software item individually
+        for i, item in enumerate(software_config.software_list, 1):
+            print(f"\n--- Checking {i}/{len(software_config.software_list)}: {item.name} ---")
+            
+            # Load prompt with individual software data (matches template variables)
+            prompt = prompt_loader.load_prompt(
+                "ai_updates_check",
+                package_name=item.name
+            )
+            try:
+                # Use chat completions so the model can follow the JSON instruction
+                chat = client.chat.completions.create(
+                    model="sonar",
+                    messages=[
+                        {"role": "user", "content": prompt}
+                    ],
+                    temperature=0,
+                    max_tokens=256,
+                )
+
+                # Print raw model output (should be your JSON)
+                if getattr(chat, "choices", None) and chat.choices:
+                    content = getattr(chat.choices[0].message, "content", "")
+                    # Try to parse JSON and print latest_version
+                    try:
+                        text = content.strip()
+                        # Strip markdown code fences if present
+                        if text.startswith("```"):
+                            # remove first fence line, then strip trailing fence
+                            lines = text.splitlines()
+                            # drop first line (``` or ```json)
+                            if lines:
+                                lines = lines[1:]
+                            # remove trailing fence line if present
+                            if lines and lines[-1].strip().startswith("```"):
+                                lines = lines[:-1]
+                            text = "\n".join(lines).strip()
+
+                        data = None
+                        try:
+                            data = json.loads(text)
+                        except Exception:
+                            # Try to extract the first JSON object from the text
+                            import re
+                            m = re.search(r"\{[\s\S]*\}", text)
+                            if m:
+                                data = json.loads(m.group(0))
+
+                        if not isinstance(data, dict):
+                            raise ValueError("No JSON object found")
+                        latest_version = data.get("latest_version")
+                        if latest_version:
+                            print(f"  latest_version: {latest_version}")
+                        else:
+                            print("  latest_version not found in JSON")
+                    except Exception:
+                        print("  Failed to parse JSON for latest_version")
+                else:
+                    print(f"  No completion returned for {item.name}")
+                    
+            except Exception as e:
+                print(f"Error checking {item.name}: {e}")
+                continue
             
     except Exception as e:
         print(f"Error occurred: {e}")
@@ -48,7 +104,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
-
-

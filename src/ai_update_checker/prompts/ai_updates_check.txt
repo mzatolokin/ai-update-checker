@@ -1,0 +1,4 @@
+Find the latest stable version of "{package_name}" using only official sources.
+Respond strictly in JSON format:
+{"latest_version": "<version>"}
+No text, no explanations.

@@ -1,9 +1,10 @@
 """
-Utility for loading prompts from external files.
+Utility for loading prompts from external files with template support.
 """
 import os
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, Optional, Any
+from datetime import datetime
 
 
 class PromptLoader:
@@ -24,22 +25,25 @@ class PromptLoader:
         self.prompts_dir = Path(prompts_dir)
         self._cache: Dict[str, str] = {}
     
-    def load_prompt(self, prompt_name: str, use_cache: bool = True) -> str:
+    def load_prompt(self, prompt_name: str, use_cache: bool = True, **variables) -> str:
         """
-        Load a prompt from file.
+        Load a prompt from file with optional variable substitution.
         
         Args:
             prompt_name: Name of the prompt file (without .txt extension)
             use_cache: Whether to use cached version if available
+            **variables: Variables to substitute in the prompt template
             
         Returns:
-            The prompt content as string
+            The prompt content as string with variables substituted
             
         Raises:
             FileNotFoundError: If prompt file doesn't exist
         """
-        if use_cache and prompt_name in self._cache:
-            return self._cache[prompt_name]
+        cache_key = f"{prompt_name}_{hash(str(sorted(variables.items())))}"
+        
+        if use_cache and cache_key in self._cache:
+            return self._cache[cache_key]
         
         prompt_file = self.prompts_dir / f"{prompt_name}.txt"
         
@@ -49,8 +53,15 @@ class PromptLoader:
         with open(prompt_file, 'r', encoding='utf-8') as f:
             content = f.read().strip()
         
+        # Substitute only provided placeholders like {package_name} without
+        # interpreting other braces in the prompt (e.g., JSON blocks)
+        if variables:
+            for key, value in variables.items():
+                placeholder = '{' + str(key) + '}'
+                content = content.replace(placeholder, str(value))
+        
         if use_cache:
-            self._cache[prompt_name] = content
+            self._cache[cache_key] = content
         
         return content
     

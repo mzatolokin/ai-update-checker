@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Python",
+    "current_version": "3.13.0",
+    "package_type": "python",
+    "allow_prerelease": false,
+    "notes": "Main Python interpreter"
+  },
+  {
+    "name": "Node.js",
+    "current_version": "20.10.0",
+    "package_type": "system",
+    "allow_prerelease": false,
+    "notes": "JavaScript runtime"
+  }
+]
