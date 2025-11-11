@@ -20,3 +20,8 @@ ai-update-checker = "ai_update_checker.__main__:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ai_update_checker"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.14.4",
+]
