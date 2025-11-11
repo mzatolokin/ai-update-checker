@@ -2,10 +2,8 @@
 Utility for loading prompts from external files with template support.
 """
 
-import os
 from pathlib import Path
-from typing import Dict, Optional, Any
-from datetime import datetime
+from typing import Dict, Optional
 
 
 class PromptLoader:

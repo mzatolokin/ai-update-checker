@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 from perplexity import Perplexity
 from .prompt_loader import PromptLoader
 from .software_config import get_default_software_config, SoftwareConfig
-from datetime import datetime
 
 # Load environment variables from .env file
 load_dotenv()
