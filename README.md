@@ -17,7 +17,21 @@ This tool takes a list of software and their current versions, and uses the Perp
     ```bash
     uv pip install -r requirements.txt
     ```
-3.  Set up your Perplexity AI API key. Create a `.env` file in the root of the project and add the following line:
+3.  Install the development tooling so formatting and linting match the project:
+    ```bash
+    uv tool install ruff
+    uv tool install pre-commit
+    ```
+    If you prefer `pip`, run `pip install ruff pre-commit` instead.
+4.  Enable the pre-commit hooks:
+    ```bash
+    pre-commit install
+    ```
+    You can run them manually with:
+    ```bash
+    pre-commit run --all-files
+    ```
+5.  Set up your Perplexity AI API key. Create a `.env` file in the root of the project and add the following line:
     ```
     PERPLEXITY_API_KEY=your-api-key
     ```
